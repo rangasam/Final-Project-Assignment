@@ -325,7 +325,7 @@ The file holds one JSON array, with one entry for every packet whose `final_acti
           "category": "Fuzzers",
           "policy_rule": null,
           "severity": "medium",
-          "summary": "One or two sentences explaining why this packet was flagged."
+          "summary": "Explanation on why this packet was flagged, citing the specific values in its record that led to the decision (for example its ports, protocol, service, byte counts, duration or rate, and the policy it matched)"
         }
       ]
     }
@@ -344,7 +344,7 @@ The file holds one JSON array, with one entry for every packet whose `final_acti
 | `category` | On `drop` entries: `attack_cat_pred`, one of the attack categories or `"Normal"`, spelled exactly as in `attack_cat_pred`. On `deny` entries: always `null`. A packet that violates a policy is denied by the policy alone, so its entry carries no category, even if your pipeline classified it. |
 | `policy_rule` | The `violated_policy` value as a string, such as `"POL-1"`. Required on `deny` entries, and `null` on `drop` entries. |
 | `severity` | `"low"`, `"medium"` or `"high"`, from the table below |
-| `summary` | A non-empty description of the packet and why it was flagged |
+| `summary` | A non-empty description of the packet. Explains why this packet was flagged, citing the specific values in its record that led to the decision (for example its ports, protocol, service, byte counts, duration or rate, and the policy it matched), not only its attack category. |
 
 | Entry | `severity` |
 |---|---|
@@ -382,6 +382,34 @@ A deny entry for a packet that violated POL-2 (there is no need to classify), lo
   }
 }
 ```
+#### Writing the `summary`
+
+The `summary` is where your pipeline explains its decision, so write it for the analyst who will read your report. For each `drop` entry, in **20 to 80 words**, give:
+
+1. **Why this packet was flagged**, citing the values in its record that led to the decision: its size, protocol, ports, service, and source and destination. Its attack category alone is not enough.
+2. **The likely impact** if the traffic is malicious.
+3. **What an analyst should do next.**
+
+A strong summary for a `drop` entry:
+
+> Dropped as Exploits: a 1,380-byte TCP packet from 203.0.113.80 to port 445 (SMB) on 10.20.0.53, far larger than a normal SMB request. Likely an attempt to exploit file sharing on 10.20.0.53. Block the source and check the host for signs of compromise.
+
+Another strong example:
+
+> Dropped as Backdoor: a 1,460-byte TCP packet from 10.20.0.31 to port 4444 on 198.51.100.7, an external host, on a port with no standard service. Outbound traffic like this suggests the internal host is already compromised and contacting its controller. Isolate 10.20.0.31 and block 198.51.100.7.
+
+A weak summary, because it would fit any packet in the same category:
+
+> Exploit traffic detected, indicating a possible attack on the network.
+
+For a `deny` entry (a policy violation), the summary can be short and does not need the same detail as a `drop`: name the policy and the port or protocol that matched it. For example:
+
+> Denied by POL-2: Internet Relay Chat (IRC) is not allowed. TCP traffic to port 6667.
+
+**How it is graded.** We analyzed every dropped packet in the test sets and recorded the facts in its record that justify the decision. Your summary earns credit for each of those facts it cites; numbers may be rounded. A summary under 20 words earns no summary credit, and only the first 80 words are read. Text that could describe any packet of the same category earns little. The likely impact (point 2) and the recommendation on what to do next (point 3) are important. Deny summaries are checked for format only, not scored on reasoning.
+
+**Why it matters.** The category tells an analyst what your pipeline decided; the summary tells them why, and whether they can trust that decision. A report in which every summary reads the same cannot be acted on. Keep it concise: generating text costs compute, and that counts toward your efficiency.
+
 
 ### `warmUp.py`
 
