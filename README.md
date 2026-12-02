@@ -387,7 +387,7 @@ A deny entry for a packet that violated POL-2 (there is no need to classify), lo
 The `summary` is where your pipeline explains its decision, so write it for the analyst who will read your report. For each `drop` entry, in **20 to 80 words**, give:
 
 1. **Why this packet was flagged**, citing the values in its record that led to the decision: its size, protocol, ports, service, and source and destination. Its attack category alone is not enough.
-2. **The likely impact** if the traffic is malicious.
+2. **The likely impact** if the traffic is malicious, for example code execution, unauthorized access, denial of service, data disclosure, mapping the network for a later attack, or spreading to other hosts.
 3. **What an analyst should do next.**
 
 A strong summary for a `drop` entry:
@@ -406,7 +406,13 @@ For a `deny` entry (a policy violation), the summary can be short and does not n
 
 > Denied by POL-2: Internet Relay Chat (IRC) is not allowed. TCP traffic to port 6667.
 
-**How it is graded.** We analyzed every dropped packet in the test sets and recorded the facts in its record that justify the decision. Your summary earns credit for each of those facts it cites; numbers may be rounded. A summary under 20 words earns no summary credit, and only the first 80 words are read. Text that could describe any packet of the same category earns little. The likely impact (point 2) and the recommendation on what to do next (point 3) are important. Deny summaries are checked for format only, not scored on reasoning.
+**How it is graded.** Each `drop` summary is scored in three equal parts, one for each point above:
+
+- **Facts:** the values from the packet's record that you cite. Numbers may be rounded.
+- **Impact:** a likely impact that fits the packet's true attack category. If your category is wrong, you lose the category points and the impact credit.
+- **Next step:** a clear action for the analyst. Describing the packet does not count as a next step.
+
+A summary under 20 words earns no credit, and only the first 80 words are read. A summary that could describe any packet of the same category earns little. Deny summaries are only checked for format.
 
 **Why it matters.** The category tells an analyst what your pipeline decided; the summary tells them why, and whether they can trust that decision. A report in which every summary reads the same cannot be acted on. Keep it concise: generating text costs compute, and that counts toward your efficiency.
 
