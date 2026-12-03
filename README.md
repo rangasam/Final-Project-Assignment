@@ -412,6 +412,10 @@ For a `deny` entry (a policy violation), the summary can be short and does not n
 - **Impact:** a likely impact that fits the packet's true attack category. If your category is wrong, you lose the category points and the impact credit.
 - **Next step:** a clear action for the analyst. Describing the packet does not count as a next step.
 
+A summary that earns full credit on all three parts:
+
+> Dropped as Reconnaissance: a 60-byte TCP packet from 198.51.100.24 to port 22 (SSH) on 10.20.0.15, one of many short probes from the same source. Likely impact: the attacker learns which services are open on 10.20.0.15 and returns with a targeted attack. Next step: block 198.51.100.24 at the firewall and check the logs for other probes from it.
+
 A summary under 20 words earns no credit, and only the first 80 words are read. A summary that could describe any packet of the same category earns little. Deny summaries are only checked for format.
 
 **Why it matters.** The category tells an analyst what your pipeline decided; the summary tells them why, and whether they can trust that decision. A report in which every summary reads the same cannot be acted on. Keep it concise: generating text costs compute, and that counts toward your efficiency.
